@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GeoPDF Campo: tu posición y tu rumbo sobre el plano</title>
+<meta name="description" content="App gratuita para abrir en el celular planos PDF georreferenciados y ver encima tu posición, tu rumbo y tus coordenadas, sin internet.">
+<!--CSP-->
+<meta name="theme-color" content="#00525B">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GeoPDF Campo">
+<meta property="og:description" content="Tu posición y tu rumbo sobre planos PDF georreferenciados, sin internet.">
+<meta property="og:url" content="https://ingeogeek.github.io/geopdf-campo/">
+<meta property="og:image" content="https://ingeogeek.github.io/geopdf-campo/img/compartir.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/b612-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="inicio.css">
+<script type="module" src="inicio.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="say">
+      <p class="brand"><img src="icons/icon.svg" alt="" width="44" height="44"> GeoPDF Campo</p>
+      <h1>Tu posición y tu rumbo sobre el plano, sin señal</h1>
+      <p class="lead">Abre en el celular los PDF georreferenciados que exportas de ArcMap, ArcGIS Pro o QGIS. Verás dónde estás, hacia dónde miras y qué coordenada tienes, aunque no haya internet.</p>
+      <div class="go">
+        <button type="button" class="b main" id="instalar">Instalar en el celular</button>
+        <a class="b alt" href="app/">Abrir sin instalar</a>
+      </div>
+      <p class="fine" id="nota">Gratis, sin cuentas ni publicidad. Ocupa unos 6 MB.</p>
+      <div class="qr"><img src="img/qr.svg" alt="Código QR de esta página" width="132" height="132"><p>Estás en un computador. Apunta la cámara del celular a este código para instalarla allá.</p></div>
+    </div>
+    <div class="phones">
+      <img class="ph p1" src="img/plano.webp" width="824" height="1830" alt="Plano topográfico en la app con la posición, el recorrido grabado, un dato estructural y la distancia al destino">
+      <img class="ph p2" src="img/brujula.webp" width="824" height="1830" alt="Brújula de la app con rumbo 038 grados y declinación magnética de 9,5 grados oeste">
+    </div>
+  </div>
+</header>
+<div class="tape" aria-hidden="true"><canvas></canvas><output>000°</output></div>
+<p class="live" id="vivo" hidden>Este es el rumbo magnético de tu celular. Gíralo para probar.</p>
+
+<main>
+<section class="wrap leg">
+  <h2>Convenciones</h2>
+  <dl>
+    <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="21" fill="#0A5CFF" fill-opacity=".12" stroke="#0A5CFF" stroke-opacity=".5"/><g transform="translate(24 26) rotate(38)"><path d="M0-19L12 12.500L0 6L-12 12.500z" fill="#0A5CFF" stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"/></g></svg>Tú</dt><dd>La flecha es tu posición y apunta hacia donde miras. El círculo es el error del GPS en ese momento.</dd></div>
+    <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4L32 24H16z" fill="#D21F3C"/><path d="M24 44L32 24H16z" fill="#0E2127"/></svg>Norte</dt><dd>Verdadero, magnético o de cuadrícula. La app calcula la declinación del sitio y de la fecha.</dd></div>
+    <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44C19 31 10 27 10 17a14 14 0 0 1 28 0C38 27 29 31 24 44z" fill="#B5126F"/><circle cx="24" cy="17" r="5" fill="#fff"/></svg>Destino</dt><dd>Escribe una coordenada o toca el plano. Te dice la distancia, el azimut y hacia qué lado girar.</dd></div>
+    <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40C16 40 12 27 21 25S28 14 43 9" fill="none" stroke="#E85D00" stroke-width="5" stroke-linecap="round"/></svg>Recorrido</dt><dd>Graba por dónde caminaste, con distancia, tiempo y altura sobre el nivel del mar.</dd></div>
+    <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 36L15 10L39 15L35 39z" fill="#6B3FA0" fill-opacity=".15" stroke="#6B3FA0" stroke-width="3.500" stroke-linejoin="round"/><g fill="#fff" stroke="#6B3FA0" stroke-width="2.500"><circle cx="9" cy="36" r="4"/><circle cx="15" cy="10" r="4"/><circle cx="39" cy="15" r="4"/><circle cx="35" cy="39" r="4"/></g></svg>Medida</dt><dd>Distancias y áreas tocando el plano, sobre el terreno y no sobre el papel.</dd></div>
+    <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="translate(22 24) rotate(35)" stroke="#0E2127" stroke-width="4" stroke-linecap="round"><path d="M0-18V18M0 0H10"/></g><text x="37" y="38" font-size="15" font-weight="700" fill="#0E2127" text-anchor="middle">42</text></svg>Rumbo y buzamiento</dt><dd>Apoya el celular en la roca y guarda el dato con su símbolo. También mide estrías y ejes.</dd></div>
+    <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="#1F2A30"/><g transform="translate(12.500 12.500) scale(.96)" fill="none" stroke="#fff" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"><!--ico:pick--></g></svg>Puntos</dt><dd>Bocaminas, muestras, afloramientos, mojones o captaciones, con notas y fotos estampadas con la coordenada.</dd></div>
+    <div><dt><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#006570" stroke-width="3" stroke-linejoin="round"><path d="M24 7L43 17L24 27L5 17z" fill="#D5EBEB"/><path d="M5 25L24 35L43 25M5 33L24 43L43 33"/></g></svg>Capas</dt><dd>Pon encima del plano tus SHP, KMZ, KML, GPX, GeoJSON o CSV, y apaga las capas del PDF si las trae.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap brj">
+  <img class="ph" src="img/buzamiento.webp" width="824" height="1830" loading="lazy" alt="Medida de un plano de roca: rumbo N 35 grados E, buzamiento 42 grados al sureste">
+  <div>
+    <h2>Una brújula para trabajar</h2>
+    <p>En El Socorro la aguja magnética apunta 9,5° al oeste del norte verdadero. Si no se corrige, a 500 metros te desvías más de 80. La app lo corrige sola en cualquier parte del mundo, con el modelo magnético WMM2025.</p>
+    <p>Funciona con el celular acostado o levantado como cámara, y avisa cuando hay hierro cerca o falta calibrar. Se puede ajustar contra otra brújula o contra el sol.</p>
+    <p>El plano puede girar contigo, para que lo que ves al frente quede arriba.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Prepara tu PDF</h2>
+  <table>
+    <thead><tr><th scope="col">Programa</th><th scope="col">Dónde</th><th scope="col">Qué marcar</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">ArcMap</th><td>File, Export Map, tipo PDF, pestaña Advanced</td><td>Export Map Georeference Information</td></tr>
+      <tr><th scope="row">ArcGIS Pro</th><td>Share, Export Layout, formato PDF</td><td>Export georeference information</td></tr>
+      <tr><th scope="row">QGIS</th><td>Compositor, Exportar como PDF</td><td>Anexar información de georreferencia</td></tr>
+    </tbody>
+  </table>
+  <p>Pásalo al celular por WhatsApp, Drive o cable. Si el plano no trae coordenadas, o es una foto o un escaneo, lo georreferencias en la app con tres cruces de la grilla.</p>
+  <p>Lee Origen Nacional (CTM12), los orígenes MAGNA y los del datum Bogotá, los planos cartesianos urbanos, UTM y unos 5.900 sistemas más. El convertidor de coordenadas también funciona sin internet.</p>
+  <p>Lo que levantas sale en Shapefile, KMZ, Excel, GPX, GeoJSON o CSV.</p>
+</section>
+
+<section class="wrap ins" id="pasos">
+  <h2>Cómo se instala</h2>
+  <div class="os">
+    <div data-os="android"><h3>Android</h3><ol><li>Abre esta página en Chrome. Si llegaste desde WhatsApp, toca los tres puntos y «Abrir en Chrome».</li><li>Toca «Instalar en el celular». Si no pasa nada, usa el menú de Chrome: «Instalar app» o «Agregar a pantalla principal».</li><li>Ábrela una vez con internet y espera el aviso «Lista para usar sin internet».</li></ol></div>
+    <div data-os="ios"><h3>iPhone</h3><ol><li>Abre esta página en Safari.</li><li>Toca Compartir y escoge «Agregar a inicio».</li><li>Ábrela desde el ícono y permite la ubicación y el movimiento.</li></ol></div>
+    <div data-os="pc"><h3>Computador</h3><ol><li>Abre la app en Chrome o Edge.</li><li>Toca el ícono de instalar en la barra de direcciones.</li><li>Sirve para revisar planos, convertir coordenadas y pasar respaldos. Sin GPS no muestra tu posición.</li></ol></div>
+  </div>
+</section>
+
+<section class="wrap lim">
+  <h2>Antes de confiar en el dato</h2>
+  <ul>
+    <li>El GPS de un celular falla normalmente entre 3 y 10 metros a cielo abierto, y más bajo árboles o junto a un talud. No reemplaza una topografía ni sirve para amojonar.</li>
+    <li>Compara la brújula con una de geólogo el primer día. El hierro, los carros y las fundas con imán la desvían.</li>
+    <li>Para grabar un recorrido, deja la app abierta y la pantalla encendida: con la pantalla apagada el navegador detiene el GPS.</li>
+    <li>Tus planos, puntos y fotos se quedan en tu celular. No hay servidor que los reciba, así que haz respaldos: Ajustes, Crear respaldo.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="rot">
+    <div><small>Aplicación</small><b>GeoPDF Campo</b></div>
+    <div><small>Versión</small><b><!--VER--></b></div>
+    <div><small>Creado por</small><b>Osney Izaquita</b></div>
+    <div><small>Código</small><a href="https://github.com/IngeoGeek/geopdf-campo">GitHub</a></div>
+    <div class="wide"><small>Plano de las capturas</small><span>Ejemplo con datos ficticios</span></div>
+  </div>
+</footer>
+</body>
+</html>
