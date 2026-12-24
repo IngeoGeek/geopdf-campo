@@ -6,7 +6,7 @@ import * as C from '../core/crs.js';
 
 const PH = (c) => (C.isGeo(c) ? ['6,467000  o  6°28\'01.2"N', '-73,754000  o  73°45\'14.4"O'] : ['1.206.893,17', '1.035.785,29']);
 const LB = (c) => (C.isGeo(c) ? ['Latitud', 'Longitud'] : ['Norte (Y)', 'Este (X)']);
-const where = () => gps.pos || (S.frame ? (() => { const c = S.frame.center(), g = S.frame.ll(c[0], c[1]); return g && { lon: g[0], lat: g[1] }; })() : null) || { lon: -73.26, lat: 6.47 };
+const where = () => gps.pos || (S.frame ? (() => { const c = S.frame.center(), g = S.frame.ll(c[0], c[1]); return g && { lon: g[0], lat: g[1] }; })() : null) || (S.set.last ? { lon: S.set.last[0], lat: S.set.last[1] } : { lon: -73.5, lat: 6.5 });
 
 export const two = (f) => [h('span', { class: 'cp' }, `${f.la} ${f.a}`), h('span', { class: 'cp' }, `${f.lb} ${f.b}`)];
 export async function pickCrs(value, { title = 'Sistema de coordenadas', map = true } = {}) {

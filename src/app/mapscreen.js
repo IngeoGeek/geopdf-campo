@@ -34,6 +34,7 @@ export class MapScreen {
     cur = this; this.m = m; this.blob = blob; this.F = m.frames[m.active || 0] ? new Frame(m.frames[m.active || 0]) : null; S.map = m; S.frame = this.F; this.mode = 'free'; this.tool = null; this.P = null; this.cache = new Map(); this.off = []; this.sel = null;
     this.ui(); this.V = new View(this.cv); this.mountTiles(); this.bind(); this.restore(opt);
     this.off.push(gps.on(() => this.onGps()), compass.on(() => this.onCompass()), changed.on((k) => { if (k === 'feats' || k === 'layers') this.index(); if (k === 'set' || k === 'theme') this.tapeT = 0; this.read(); this.V.draw(); }), T.rec.on(() => { this.panels(); this.V.draw(); }));
+    if (!gps.pos && this.F) { const c = this.F.center(), g = this.F.ll(c[0], c[1]); if (g) decl.for(g[1], g[0]); } // declinación de la zona del plano mientras engancha el GPS
     this.index(); this.onGps(); this.panels(); this.read(); this.tapeMsg(); gps.start(); compass.start(false); if (S.set.wake) keepAwake(true);
   }
   ui() {
@@ -121,7 +122,7 @@ export class MapScreen {
     this.rdA.replaceChildren(...a.map((t) => h('span', null, t)));
   }
   chips() {
-    let t = ''; this.chipK = ''; if (gps.state === 'denied') { t = 'Ubicación bloqueada. Toca para activarla'; this.chipK = 'perm'; } else if (this.F && this.P && !this.F.inside(this.P.x, this.P.y)) { const c = this.F.center(), g = this.F.ll(c[0], c[1]); if (g && gps.pos) { const r = inverse(gps.pos.lon, gps.pos.lat, g[0], g[1]); t = `Estás fuera del plano: queda a ${fm.dist(r.d)}, rumbo ${fm.az(refAz(r.az, gps.pos.lon, gps.pos.lat, crs()))}`; this.chipK = 'out'; } } else if (gps.state === 'search') t = 'Buscando satélites…'; else if (gps.state === 'none') t = 'Este equipo no tiene GPS';
+    let t = ''; this.chipK = ''; if (gps.state === 'denied') { t = 'Ubicación bloqueada. Toca para activarla'; this.chipK = 'perm'; } else if (this.F && this.P && !this.F.inside(this.P.x, this.P.y)) { const c = this.F.center(), g = this.F.ll(c[0], c[1]); if (g && gps.pos) { const r = inverse(gps.pos.lon, gps.pos.lat, g[0], g[1]); t = `Estás fuera del plano: queda a ${fm.dist(r.d)}, rumbo ${fm.az(refAz(r.az, gps.pos.lon, gps.pos.lat, crs()))}`; this.chipK = 'out'; } } else if (gps.state === 'search') t = gps.fails > 1 ? 'Sin señal todavía. Revisa que la ubicación del celular esté encendida' : 'Buscando satélites…'; else if (gps.state === 'none') t = 'Este equipo no tiene GPS';
     this.chip.hidden = !t; this.chip.textContent = t;
   }
   chipTap() { if (this.chipK === 'perm') this.locate(); else if (this.chipK === 'out') this.V.fit(this.boxWith([[this.P.x, this.P.y], this.F.center()]), { ms: 420, m: 60 }); }

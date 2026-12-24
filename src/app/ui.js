@@ -33,10 +33,11 @@ export async function closeLayer(l) { while (l.open && stack.includes(l)) await 
 addEventListener('popstate', () => { drop(); waiters.shift()?.(); });
 export const depth = () => stack.length;
 
-// ── Pantallas completas
+// ── Pantallas completas. Las que quedan debajo no reciben foco ni las lee el lector de pantalla.
+const below = () => { const k = [...$('#app').children].filter((e) => !e.classList.contains('out')); k.forEach((e, i) => { e.inert = i < k.length - 1; }); };
 export function screen(el, { onclose } = {}) {
-  el.classList.add('screen'); $('#app').append(el); const prev = document.activeElement;
-  const l = pushLayer(() => { el.classList.add('out'); setTimeout(() => el.remove(), 170); onclose?.(); prev?.focus?.({ preventScroll: true }); });
+  el.classList.add('screen'); const prev = document.activeElement; $('#app').append(el); below();
+  const l = pushLayer(() => { el.classList.add('out'); below(); setTimeout(() => el.remove(), 170); onclose?.(); prev?.focus?.({ preventScroll: true }); });
   return { el, close: () => closeLayer(l) };
 }
 export const topbar = (title, { back: b, right = [], sub } = {}) => h('header', { class: 'topbar' }, b && iconBtn('back', 'Volver', { onclick: b }), h('div', { class: 'tt' }, h('h1', null, title), sub && h('p', null, sub)), h('div', { class: 'right' }, right));
@@ -44,7 +45,7 @@ export const topbar = (title, { back: b, right = [], sub } = {}) => h('header', 
 // ── Hoja inferior
 let tbox;
 export function sheet({ title, body, actions, cls = '', onclose, modal = true, tall } = {}) {
-  for (const t of tbox?.children || []) if (Date.now() - t.t0 > 500 && !t.querySelector('button')) t.remove();
+  for (const t of [...(tbox?.children || [])]) if (Date.now() - t.t0 > 500 && !t.keep) t.remove(); // no tapan la hoja
   let done; const closed = new Promise((r) => { done = r; }); let result;
   const card = h('section', { class: 'card ' + cls + (tall ? ' tall' : ''), role: 'dialog', 'aria-modal': modal, 'aria-label': title || 'Opciones', tabindex: '-1' }, h('div', { class: 'grab', 'aria-hidden': 'true' }), title && h('header', null, h('h2', null, title), iconBtn('close', 'Cerrar', { onclick: () => close() })), h('div', { class: 'scroll' }, body), actions && h('footer', null, actions));
   const el = h('div', { class: 'sheet' }, h('div', { class: 'veil', onclick: () => close() }), card);
@@ -71,7 +72,7 @@ export async function menu(title, items) {
 export function toast(msg, { kind = '', action, onaction, ms = 3600 } = {}) {
   tbox ||= document.body.appendChild(h('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' }));
   const t = h('div', { class: 'toast ' + kind }, h('span', null, msg), action && h('button', { type: 'button', onclick: () => { kill(); onaction?.(); } }, action));
-  t.t0 = Date.now(); const kill = () => { t.classList.add('out'); setTimeout(() => t.remove(), 180); };
+  t.t0 = Date.now(); t.keep = !ms || action === 'Deshacer'; const kill = () => { t.classList.add('out'); setTimeout(() => t.remove(), 180); };
   while (tbox.children.length > 1) tbox.firstChild.remove();
   tbox.append(t); if (ms) setTimeout(kill, action ? Math.max(ms, 6000) : ms); return kill;
 }

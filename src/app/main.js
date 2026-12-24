@@ -4,13 +4,14 @@ import { library, openFiles } from './library.js';
 import { initPwa, received } from './pwa.js';
 import { initNative } from './native.js';
 import { openCompass } from './compass.js';
+import { decl } from './sensors.js';
 import { openConverter } from './converter.js';
 import * as T from './track.js';
 import * as fm from './fmt.js';
 
 async function boot() {
   try { await load(); } catch (e) { console.error(e); $('#app').replaceChildren(h('main', { class: 'fatal' }, h('h1', null, 'No se pudo abrir el almacenamiento'), h('p', null, 'La app guarda tus planos en el navegador. Si estás en modo incógnito, ábrela en una ventana normal.'), btn('Reintentar', { cls: 'primary', onclick: () => location.reload() }))); return; }
-  applyTheme(); $('#app').replaceChildren(library()); document.documentElement.classList.add('ready');
+  if (S.set.last) decl.for(S.set.last[1], S.set.last[0]); applyTheme(); $('#app').replaceChildren(library()); document.documentElement.classList.add('ready');
   await initNative(); initPwa(); const f = await received(), q = new URLSearchParams(location.search).get('abrir'); if (f.length) openFiles(f);
   if (q) { history.replaceState(null, '', location.pathname); if (q === 'brujula') openCompass({}); else if (q === 'convertidor') openConverter(); } // accesos directos del ícono
   if ('launchQueue' in window) launchQueue.setConsumer(async (p) => { if (p.files?.length) openFiles(await Promise.all(p.files.map((q) => q.getFile()))); });

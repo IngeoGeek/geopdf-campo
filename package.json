@@ -1,6 +1,6 @@
 {
   "name": "geopdf-campo",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "description": "GeoPDF Campo: navegación con GPS y brújula sobre planos PDF georreferenciados, sin internet",
   "author": "Osney Izaquita",
