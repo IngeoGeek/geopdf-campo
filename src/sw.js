@@ -1,11 +1,17 @@
-// Guarda la app completa en el celular. Cada archivo lleva su huella: en una actualización solo se baja lo que cambió.
+// Guarda la app completa en el celular. Cada archivo lleva su huella: en una actualización solo se baja lo que cambió,
+// y si el servidor todavía entrega un archivo viejo, la versión nueva no se instala a medias.
 const V = '__VER__', C = 'geopdf-campo-' + V, F = __FILES__;
+const huella = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join('');
 const scope = self.registration.scope, abs = (u) => new URL(u, scope).href;
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(C), old = (await caches.keys()).filter((k) => k.startsWith('geopdf-campo-') && k !== C);
   const get = async ([u, rev]) => {
     const url = abs(u); for (const k of old) { const r = await (await caches.open(k)).match(url); if (r && r.headers.get('x-huella') === rev) return c.put(url, r); }
-    const r = await fetch(new Request(url, { cache: 'reload' })); if (!r.ok) throw new Error(u + ' ' + r.status); const h = new Headers(r.headers); h.set('x-huella', rev); h.delete('content-encoding'); h.delete('content-length'); return c.put(url, new Response(await r.blob(), { status: 200, headers: h }));
+    for (const q of ['', '?v=' + rev, '?v=' + Date.now()]) {
+      const r = await fetch(new Request(url + q, { cache: 'reload' })); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.arrayBuffer(); if (await huella(b) !== rev) continue;
+      const h = new Headers(r.headers); h.set('x-huella', rev); h.delete('content-encoding'); h.delete('content-length'); return c.put(url, new Response(b, { status: 200, headers: h }));
+    }
+    throw new Error('El servidor entrega otra versión de ' + u);
   };
   const q = F.slice(), run = async () => { while (q.length) await get(q.shift()); }; await Promise.all([run(), run(), run(), run()]);
 })()));
