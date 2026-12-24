@@ -1,0 +1,139 @@
+{
+ "id": "/geopdf-campo/",
+ "name": "GeoPDF Campo",
+ "short_name": "GeoPDF",
+ "description": "Tu posición y tu rumbo sobre planos PDF georreferenciados, sin internet.",
+ "lang": "es",
+ "dir": "ltr",
+ "start_url": "./app/",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#00525B",
+ "theme_color": "#00525B",
+ "categories": [
+  "navigation",
+  "productivity",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "img/plano.webp",
+   "sizes": "824x1830",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Posición y rumbo sobre el plano"
+  },
+  {
+   "src": "img/brujula.webp",
+   "sizes": "824x1830",
+   "type": "image/webp",
+   "form_factor": "narrow",
+   "label": "Brújula con norte verdadero"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Brújula",
+   "url": "./app/?abrir=brujula",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Convertidor de coordenadas",
+   "short_name": "Convertidor",
+   "url": "./app/?abrir=convertidor",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "share_target": {
+  "action": "./app/recibir",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "titulo",
+   "text": "texto",
+   "files": [
+    {
+     "name": "archivo",
+     "accept": [
+      "application/pdf",
+      ".pdf",
+      "image/jpeg",
+      "image/png",
+      ".kml",
+      ".kmz",
+      ".gpx",
+      ".geojson",
+      ".geocampo",
+      "application/vnd.google-earth.kml+xml",
+      "application/vnd.google-earth.kmz",
+      "application/gpx+xml",
+      "application/geo+json",
+      "application/octet-stream",
+      "application/zip",
+      ".zip"
+     ]
+    }
+   ]
+  }
+ },
+ "file_handlers": [
+  {
+   "action": "./app/",
+   "accept": {
+    "application/pdf": [
+     ".pdf"
+    ],
+    "application/vnd.google-earth.kml+xml": [
+     ".kml"
+    ],
+    "application/vnd.google-earth.kmz": [
+     ".kmz"
+    ],
+    "application/gpx+xml": [
+     ".gpx"
+    ],
+    "application/octet-stream": [
+     ".geocampo"
+    ]
+   }
+  }
+ ],
+ "launch_handler": {
+  "client_mode": "navigate-existing"
+ }
+}
