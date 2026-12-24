@@ -22,7 +22,7 @@ Los planos, los puntos y las fotos se guardan en el celular. No hay servidor.
 
 - El GPS de un celular tiene un error normal de 3 a 10 metros a cielo abierto. No sirve para amojonar ni para topografía.
 - La brújula depende del magnetómetro del celular; conviene compararla con una de geólogo.
-- En la versión web, el recorrido se graba mientras la app esté abierta y la pantalla encendida.
+- Con la pantalla apagada el navegador detiene el GPS. Para grabar con el celular guardado está el modo bolsillo: pantalla negra, toques bloqueados y GPS activo.
 
 ## Trabajar en el código
 

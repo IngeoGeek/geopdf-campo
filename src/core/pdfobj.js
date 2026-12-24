@@ -2,6 +2,7 @@
 // georreferenciación (páginas, /VP, /Measure, /LGIDict), sin cargar una librería completa.
 // Soporta tablas xref clásicas, flujos xref y objetos comprimidos (ArcGIS Pro, QGIS, GDAL, ArcMap).
 import { unzlibSync, inflateSync } from 'fflate';
+import { decryptor } from './pdfcrypt.js';
 
 export class Name { constructor(n) { this.name = n; } }
 export class Ref { constructor(n, g) { this.n = n; this.g = g; } }
@@ -142,12 +143,12 @@ const ascii = (b, p, s) => { for (let i = 0; i < s.length; i++) if (b[p + i] !==
 const isDict = (v) => v && typeof v === 'object' && !Array.isArray(v) && !(v instanceof Name) && !(v instanceof Ref) && !(v instanceof Stream);
 
 export class PdfFile {
-  constructor(bytes) {
-    this.b = bytes; this.x = new Map(); this.cache = new Map(); this.objStm = new Map(); this.trailer = null; this.rebuilt = false;
+  constructor(bytes, password = '') {
+    this.pw = password; this.crypt = null; this.locked = false; this.b = bytes; this.x = new Map(); this.cache = new Map(); this.objStm = new Map(); this.trailer = null; this.rebuilt = false;
     this.base = 0;
     for (let i = 0; i < Math.min(1024, bytes.length - 5); i++) if (ascii(bytes, i, '%PDF-')) { this.base = i; break; }
     if (!ascii(bytes, this.base, '%PDF-')) throw new Error('El archivo no es un PDF');
-    try { this.loadXref(); } catch (e) { this.trailer = null; }
+    try { this.loadXref(); this.unlock(); } catch (e) { this.trailer = null; }
     if (!this.trailer || !this.root()) this.rebuild();
     this.encrypted = !!(this.trailer && this.trailer.Encrypt);
   }
@@ -228,6 +229,8 @@ export class PdfFile {
         try { const t = new Lexer(b, i + 7).parse(); if (isDict(t) && t.Root) trailer = t; } catch { /* siguiente */ }
       }
     }
+    if (!trailer) for (const e of this.x.values()) { const o = e && this.objAt(e.o); if (o && o.v instanceof Stream && o.v.dict.Type instanceof Name && o.v.dict.Type.name === 'XRef' && o.v.dict.Root) xr = o.v.dict; }
+    this.trailer = trailer || xr; this.unlock();
     for (const [n, e] of [...this.x]) {
       const o = this.objAt(e.o);
       if (!o || !(o.v instanceof Stream)) continue;
@@ -239,6 +242,17 @@ export class PdfFile {
     if (!this.trailer || !this.root()) {
       for (const n of this.x.keys()) { const v = this.get(new Ref(n, 0)); if (isDict(v) && v.Type instanceof Name && v.Type.name === 'Catalog') { this.trailer = { ...(this.trailer || {}), Root: new Ref(n, 0) }; break; } }
     }
+  }
+  // Prepara el descifrado si el PDF está protegido.
+  unlock() {
+    this.crypt = null; this.encN = -1; this.locked = false; const e = this.trailer?.Encrypt; if (!e) return; if (e instanceof Ref) this.encN = e.n;
+    const g = (v) => { v = this.get(v); return v instanceof Name ? v.name : v; }, d = this.get(e); if (!isDict(d)) return; const o = {}; for (const k in d) o[k] = g(d[k]);
+    if (isDict(o.CF)) { const cf = {}; for (const k in o.CF) { const c = this.get(o.CF[k]); cf[k] = isDict(c) ? g(c.CFM) : 'None'; } o.CF = cf; }
+    const id = this.get(this.trailer.ID); try { this.crypt = decryptor(o, Array.isArray(id) ? this.get(id[0]) : '', this.pw); } catch { this.crypt = null; } this.locked = !this.crypt; this.cache.clear(); this.objStm.clear();
+  }
+  plain(v, n, g) {
+    if (typeof v === 'string') return this.crypt.str(v, n, g); if (Array.isArray(v)) return v.map((q) => this.plain(q, n, g)); if (v instanceof Stream) { v.dict = this.plain(v.dict, n, g); v.n = n; v.g = g; return v; }
+    if (isDict(v)) { const o = Object.create(null); for (const k in v) o[k] = this.plain(v[k], n, g); return o; } return v;
   }
   objAt(pos) {
     const lx = new Lexer(this.b, pos);
@@ -263,6 +277,7 @@ export class PdfFile {
       len = e - st.start;
     }
     let data = this.b.subarray(st.start, st.start + len);
+    if (this.crypt && st.n !== undefined && !(st.dict.Type instanceof Name && st.dict.Type.name === 'XRef')) data = this.crypt.data(data, st.n, st.g);
     let f = this.get(st.dict.Filter), pr = this.get(st.dict.DecodeParms);
     f = f === undefined || f === null ? [] : Array.isArray(f) ? f : [f];
     pr = Array.isArray(pr) ? pr : [pr];
@@ -293,7 +308,7 @@ export class PdfFile {
       if (++guard > 20) return null;
       if (this.cache.has(v.n)) { v = this.cache.get(v.n); continue; }
       const e = this.x.get(v.n); let r = null;
-      if (e && e.o !== undefined) { const o = this.objAt(e.o); if (o && o.n === v.n) r = o.v; else if (!this.rebuilt) throw new Error('xref desfasada'); }
+      if (e && e.o !== undefined) { const o = this.objAt(e.o); if (o && o.n === v.n) r = this.crypt && v.n !== this.encN ? this.plain(o.v, o.n, o.g) : o.v; else if (!this.rebuilt) throw new Error('xref desfasada'); }
       else if (e && e.stm !== undefined) { const s = this.stm(e.stm); const h = s[e.i] && s[e.i][0].num === v.n ? s[e.i] : s.find((q) => q[0].num === v.n); r = h ? h[1]() : null; }
       this.cache.set(v.n, r); v = r;
     }

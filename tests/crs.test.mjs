@@ -10,7 +10,7 @@ test('coincide con PROJ en los sistemas de uso común', () => {
   }
   assert.ok(n > 24);
 });
-test('valores reales validados antes en la app (FHD-161)', () => {
+test('Origen Bogotá a Origen Nacional: punto de control', () => {
   const g = C.toLL(3116, 1035785.29, 1206893.17); const n = C.fromLL(9377, ...g);
   assert.ok(Math.abs(g[0] + 73.754) < 1e-6 && Math.abs(g[1] - 6.467) < 1e-6);
   assert.ok(Math.hypot(n[0] - 4916660.013, n[1] - 2272653.463) < 0.01);

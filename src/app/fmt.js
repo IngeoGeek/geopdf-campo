@@ -7,5 +7,7 @@ export const ago = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? '
 export const day = (t) => new Date(t).toLocaleString('es-CO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 export const size = (b) => (b > 1e9 ? `${num(b / 1e9, 1)} GB` : b > 1e6 ? `${num(b / 1e6, b > 1e8 ? 0 : 1)} MB` : `${num(b / 1e3, 0)} kB`);
 export const scale = (s) => { if (!s) return ''; const p = 10 ** Math.max(0, Math.floor(Math.log10(s)) - 2); return '1:' + num(Math.round(s / p) * p, 0); };
+// Un PDF tiene escala de impresión; en una imagen lo que dice algo es el tamaño del píxel en el terreno.
+export const res = (m, f) => { if (!f?.scale) return ''; if (m.type !== 'image') return scale(f.scale); const p = f.scale * 0.0254 / 72; return `${num(p, p < 1 ? 2 : p < 10 ? 1 : 0)} m por píxel`; };
 export const m1 = (v) => `${num(v, 0)} m`;
 export const fileName = (s) => s.normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'GeoPDF Campo';

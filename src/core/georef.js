@@ -183,10 +183,10 @@ function lgi(file, d, box, arr) {
   return solve(pts, crs, { name: crs.name, poly });
 }
 
-export function readPdf(bytes) {
-  const file = new PdfFile(bytes), pages = file.pages();
+export function readPdf(bytes, password = '') {
+  const file = new PdfFile(bytes, password), pages = file.pages();
   if (!pages.length) throw new Error('El PDF no tiene páginas legibles');
-  return { encrypted: file.encrypted, pages: pages.map((p) => { try { return readPage(file, p); } catch (e) { const b = pageBox(p, file); return { w: b.w, h: b.h, unit: b.unit, frames: [], notes: ['No se pudo leer la georreferenciación de esta página.'] }; } }) };
+  return { encrypted: file.encrypted, locked: file.locked, pages: pages.map((p) => { try { return readPage(file, p); } catch (e) { const b = pageBox(p, file); return { w: b.w, h: b.h, unit: b.unit, frames: [], notes: ['No se pudo leer la georreferenciación de esta página.'] }; } }) };
 }
 
 // ── Georreferenciación manual y archivos de mundo ──────────────────────────

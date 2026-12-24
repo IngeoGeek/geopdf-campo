@@ -22,6 +22,7 @@ export class PdfSource {
     this.pdf = await this.task.promise; this.pages = this.pdf.numPages; this.page = await this.pdf.getPage(this.i + 1);
     const v = this.page.getViewport({ scale: 1 }); this.w = v.width; this.h = v.height; return this;
   }
+  async select(i) { this.i = i; this.page = await this.pdf.getPage(i + 1); const v = this.page.getViewport({ scale: 1 }); this.w = v.width; this.h = v.height; this.boxes = null; return this; }
   async layerList() {
     await this.open(); const c = await this.pdf.getOptionalContentConfig({ intent: 'display' }), out = []; const seen = new Set();
     const walk = (o, lvl) => { for (const q of o || []) { if (typeof q === 'string') { const g = c.getGroup(q); if (g && !seen.has(q)) { seen.add(q); out.push({ id: q, name: g.name || q, on: g.visible, lvl }); } } else if (q?.order) { if (q.name) out.push({ name: q.name, head: true, lvl }); walk(q.order, lvl + 1); } } };
